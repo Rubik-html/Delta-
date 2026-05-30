@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title> DELTA</title>
+    <link rel="stylesheet" href="./styl.css">
+</head>
+
+<body>
+
+<main > 
+    <header id="delta">
+        <h1> Delta </h1>
+        <div id="delta-content" class="delta-content">
+            <pre class="delta-source">import ast
+import operator as op
+import datetime
+import re
+
+
+def safe_eval(expr: str):
+	&quot;&quot;&quot;Safely evaluate a simple arithmetic expression.&quot;&quot;&quot;
+	allowed_operators = {
+		ast.Add: op.add,
+		ast.Sub: op.sub,
+		ast.Mult: op.mul,
+		ast.Div: op.truediv,
+		ast.Pow: op.pow,
+		ast.Mod: op.mod,
+		ast.FloorDiv: op.floordiv,
+		ast.USub: op.neg,
+		ast.UAdd: op.pos,
+	}
+
+	def _eval(node):
+		if isinstance(node, ast.Num):
+			return node.n
+		if isinstance(node, ast.BinOp):
+			left = _eval(node.left)
+			right = _eval(node.right)
+			op_type = type(node.op)
+			if op_type in allowed_operators:
+				return allowed_operators[op_type](left, right)
+		if isinstance(node, ast.UnaryOp):
+			operand = _eval(node.operand)
+			op_type = type(node.op)
+			if op_type in allowed_operators:
+				return allowed_operators[op_type](operand)
+		raise ValueError(&#x27;Nieobsługiwany wyraz&#x27;)
+
+	parsed = ast.parse(expr, mode=&#x27;eval&#x27;)
+	return _eval(parsed.body)
+
+
+def main():
+	imie = input(&quot;Jak masz na imię? &quot;).strip()
+	if not imie:
+		imie = &quot;użytkowniku&quot;
+	print(f&quot;Cześć {imie}!&quot;)
+
+	while True:
+		q = input(&quot;\nZadaj krótkie pytanie (albo wpisz &#x27;wyjdź&#x27;): &quot;).strip()
+		if not q:
+			print(&quot;Proszę, wpisz krótkie pytanie.&quot;)
+			continue
+		q_lower = q.lower()
+		if q_lower in (&#x27;wyjdź&#x27;, &#x27;exit&#x27;, &#x27;koniec&#x27;, &#x27;quit&#x27;):
+			print(&quot;Do zobaczenia!&quot;)
+			break
+
+		if &#x27;czas&#x27; in q_lower or &#x27;godz&#x27; in q_lower:
+			print(&quot;Aktualny czas:&quot;, datetime.datetime.now().strftime(&#x27;%H:%M:%S&#x27;))
+			continue
+
+		if &#x27;data&#x27; in q_lower or &#x27;dzień&#x27; in q_lower or &#x27;rok&#x27; in q_lower:
+			print(&quot;Dzisiaj:&quot;, datetime.date.today().isoformat())
+			continue
+
+		if &#x27;żart&#x27; in q_lower or &#x27;zart&#x27; in q_lower:
+			print(&quot;Żart: Co mówi księżyc do ziemi? — Nic, jest nieśmiały.&quot;)
+			continue
+
+		if &#x27;jak masz na imię&#x27; in q_lower or &#x27;twoje imię&#x27; in q_lower:
+			print(&#x27;Mam na imię Delta.&#x27;)
+			continue
+
+		# Proste obliczenia: wyciągamy cyfry i operatory
+		if re.search(r&#x27;[0-9]&#x27;, q) and re.search(r&#x27;[\+\-\*\/\%\^]&#x27;, q):
+			# Przygotuj wyrażenie: zamień ^ na ** i usuń niebezpieczne znaki
+			expr = q_lower.replace(&#x27;^&#x27;, &#x27;**&#x27;)
+			expr = re.sub(r&quot;[^0-9\.\+\-\*\/\%\(\)\s\*\*]&quot;, &#x27;&#x27;, expr)
+			try:
+				result = safe_eval(expr)
+				print(&#x27;Wynik:&#x27;, result)
+			except Exception:
+				print(&#x27;Nie mogę obliczyć tego wyrażenia.&#x27;)
+			continue
+
+		print(&#x27;Przykro mi, mogę odpowiadać na krótkie pytania o czasie, dacie, obliczeniach lub powiedzieć żart.&#x27;)
+
+
+if __name__ == &#x27;__main__&#x27;:
+	main()</pre>
+        </div>
+        <div id="location-control" class="location-control">
+            <input id="loc-input" placeholder="Wpisz 'lat,lon' lub nazwę miasta" />
+            <button id="loc-set">Ustaw lokalizację</button>
+            <small class="loc-hint">Możesz wpisać np. 52.2297,21.0122</small>
+        </div>
+        <div id="assistant" class="assistant">
+            <h2>Asystent Delta</h2>
+            <div id="chat-window" class="chat-window">
+                <div class="chat-message bot">Cześć! Napisz pytanie o czas, datę, żart lub obliczenia.</div>
+            </div>
+            <div class="chat-input-group">
+                <input id="assistant-input" placeholder="Napisz wiadomość..." />
+                <button id="assistant-send">Wyślij</button>
+            </div>
+        </div>
+        <div id="coords-display" class="coords-display">Współrzędne: —</div>
+    </header>
+</main>
+
+<section id="lewa">
+    <div id="pogoda">
+        <h2>POGODA</h2>
+        <div class="weather-card" id="pogoda-info">Ładuję pogodę...</div>
+    </div>
+
+    <div id="statystyki">
+        <h2>Statystyki</h2>
+        <div class="stats-card" id="stats-info">Ładuję statystyki...</div>
+    </div>
+</section>
+
+    <script src="./jarvis.js"></script>
+</body>
+</html>
